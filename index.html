@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F2F5EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="陪他说">
+<title>陪他说 · 日常英语微场景</title>
+<style>
+  :root{
+    --bg:#F2F5EE;
+    --card:#FFFFFF;
+    --ink:#2C3A31;
+    --ink-soft:#6B7A6F;
+    --pine:#3D6B52;
+    --pine-deep:#2E523F;
+    --lamp:#E9A23B;
+    --lamp-soft:#FBEED6;
+    --mist:#DCE6DA;
+    --blush:#F5E3DC;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);
+    line-height:1.6;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:20px 16px 60px}
+
+  /* ---------- header ---------- */
+  header{padding:8px 4px 18px}
+  .app-name{
+    font-family:"Songti SC","Noto Serif SC",serif;
+    font-size:30px;font-weight:700;letter-spacing:2px;color:var(--pine-deep);
+  }
+  .app-name span{color:var(--lamp)}
+  .tagline{font-size:13px;color:var(--ink-soft);margin-top:4px}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--card);border-radius:var(--radius);
+    padding:18px 16px;margin-bottom:16px;
+    border:1px solid var(--mist);
+    box-shadow:0 1px 3px rgba(46,82,63,.05);
+  }
+  .card h2{
+    font-size:15px;font-weight:700;color:var(--pine-deep);
+    display:flex;align-items:center;gap:8px;margin-bottom:4px;
+  }
+  .card .sub{font-size:12.5px;color:var(--ink-soft);margin-bottom:12px}
+
+  /* ---------- reading check ---------- */
+  .reading-card{background:linear-gradient(135deg,#FFFDF7,#FBF4E4);border-color:#EED9AE}
+  .reading-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .reading-row .txt b{font-size:15px}
+  .reading-row .txt p{font-size:12.5px;color:var(--ink-soft)}
+  .check-btn{
+    min-width:92px;padding:10px 14px;border-radius:14px;border:2px solid var(--lamp);
+    background:#fff;color:#B07617;font-size:14px;font-weight:700;cursor:pointer;
+    transition:all .15s;
+  }
+  .check-btn.done{background:var(--lamp);color:#fff;border-color:var(--lamp)}
+
+  /* ---------- week strip ---------- */
+  .week{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px dashed #EAD9B4}
+  .day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--ink-soft)}
+  .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--mist);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--pine);background:#fff}
+  .dot.read{border-color:var(--lamp);background:var(--lamp-soft)}
+  .dot .n{font-weight:700}
+
+  /* ---------- scene timeline ---------- */
+  .timeline{position:relative;padding-left:18px}
+  .timeline::before{
+    content:"";position:absolute;left:5px;top:14px;bottom:14px;width:4px;border-radius:2px;
+    background:linear-gradient(180deg,#F6D89A 0%,#BFD9C2 45%,#8FB3A0 70%,#5E7A8F 100%);
+  }
+  .scene{
+    background:var(--card);border:1px solid var(--mist);border-radius:var(--radius);
+    margin-bottom:14px;overflow:hidden;position:relative;
+  }
+  .scene::before{
+    content:"";position:absolute;left:-17px;top:22px;width:10px;height:10px;border-radius:50%;
+    background:var(--card);border:3px solid var(--pine);
+  }
+  .scene-head{
+    display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;user-select:none;
+  }
+  .scene-head .emoji{font-size:22px}
+  .scene-head .t{flex:1}
+  .scene-head .t b{font-size:15px}
+  .scene-head .t small{display:block;font-size:11.5px;color:var(--ink-soft)}
+  .scene-done-btn{
+    font-size:12px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--pine);
+    background:#fff;color:var(--pine);cursor:pointer;font-weight:600;white-space:nowrap;
+  }
+  .scene-done-btn.done{background:var(--pine);color:#fff}
+  .scene-body{display:none;padding:0 16px 14px;border-top:1px solid #EFF3EC}
+  .scene.open .scene-body{display:block}
+  .line{
+    display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed #E7EDE4;
+  }
+  .line:last-child{border-bottom:none}
+  .play{
+    flex-shrink:0;width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--pine);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;
+  }
+  .play:active{background:var(--pine-deep)}
+  .line .en{font-size:15.5px;font-weight:600;color:var(--ink)}
+  .line .zh{font-size:12.5px;color:var(--ink-soft)}
+  .line .tip{font-size:12px;color:#B07617;background:var(--lamp-soft);border-radius:8px;padding:2px 8px;display:inline-block;margin-top:3px}
+
+  /* ---------- watch card ---------- */
+  .watch-card{background:#F7F1EE;border-color:#E8D5CC}
+  .watch-card ul{list-style:none;margin-top:6px}
+  .watch-card li{font-size:13px;padding:5px 0 5px 22px;position:relative}
+  .watch-card li::before{content:"◦";position:absolute;left:6px;color:#B87E62}
+
+  /* ---------- log ---------- */
+  .log-form{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .type-row{display:flex;gap:8px;flex-wrap:wrap}
+  .type-chip{
+    padding:6px 14px;border-radius:20px;border:1.5px solid var(--mist);background:#fff;
+    font-size:13px;color:var(--ink-soft);cursor:pointer;
+  }
+  .type-chip.sel{border-color:var(--pine);background:var(--pine);color:#fff}
+  .log-input-row{display:flex;gap:8px}
+  .log-input-row input{
+    flex:1;padding:11px 14px;border-radius:14px;border:1.5px solid var(--mist);
+    font-size:14px;font-family:inherit;background:#FDFDFB;color:var(--ink);
+  }
+  .log-input-row input:focus{outline:2px solid var(--pine);border-color:var(--pine)}
+  .add-btn{
+    padding:11px 18px;border-radius:14px;border:none;background:var(--pine);color:#fff;
+    font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .log-list{list-style:none}
+  .log-item{
+    display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px dashed #E7EDE4;font-size:13.5px;
+  }
+  .log-item .badge{
+    flex-shrink:0;font-size:11px;padding:3px 9px;border-radius:10px;background:var(--mist);color:var(--pine-deep);font-weight:700;
+  }
+  .log-item .badge.word{background:var(--lamp-soft);color:#B07617}
+  .log-item .badge.point{background:var(--blush);color:#A56A50}
+  .log-item .meta{flex:1}
+  .log-item .meta small{color:var(--ink-soft);font-size:11px;display:block}
+  .del{border:none;background:none;color:#C7B2A8;cursor:pointer;font-size:15px;padding:2px 6px}
+  .empty{font-size:13px;color:var(--ink-soft);text-align:center;padding:14px 0}
+
+  .foot{font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:24px;line-height:1.8}
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);
+    background:var(--pine-deep);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;
+    opacity:0;pointer-events:none;transition:all .25s;z-index:50;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="app-name">陪他说<span> ·</span></div>
+    <div class="tagline">每天几句就够 —— 说给他听,不是教他学</div>
+  </header>
+
+  <!-- 中文共读:放在英语之前 -->
+  <div class="card reading-card">
+    <div class="reading-row">
+      <div class="txt">
+        <b>📖 今天的中文共读</b>
+        <p>母语互动永远排第一,英语只是加餐</p>
+      </div>
+      <button class="check-btn" id="readingBtn" onclick="toggleReading()">打卡</button>
+    </div>
+    <div class="week" id="weekStrip"></div>
+  </div>
+
+  <!-- 场景时间线 -->
+  <div class="card" style="background:none;border:none;box-shadow:none;padding:0 2px">
+    <h2>🕰 今天的微场景</h2>
+    <p class="sub">选一两个就好。点句子听发音,跟读一遍,配着动作对他说。同一句每天重复,比每天换新句有用得多。</p>
+  </div>
+  <div class="timeline" id="timeline"></div>
+
+  <!-- 观察日志 -->
+  <div class="card">
+    <h2>📝 里程碑小日志</h2>
+    <p class="sub">新词、新手势、指点行为……随手记一笔,自动带日期。攒下来就是最好的发育记录。</p>
+    <div class="log-form">
+      <div class="type-row" id="typeRow"></div>
+      <div class="log-input-row">
+        <input id="logInput" type="text" maxlength="60" placeholder="例:指着窗外的狗给我看" onkeydown="if(event.key==='Enter')addLog()">
+        <button class="add-btn" onclick="addLog()">记下</button>
+      </div>
+    </div>
+    <ul class="log-list" id="logList"></ul>
+  </div>
+
+  <!-- 留意信号 -->
+  <div class="card watch-card">
+    <h2>👀 这三个月悄悄留意</h2>
+    <ul>
+      <li>分享式指点:他会不会指着东西<b>给你看</b>(不只是要东西)</li>
+      <li>叫名字回头、和你一起看同一样东西</li>
+      <li>假装游戏的苗头:拿空杯子"喝水"、给娃娃"喂饭"</li>
+    </ul>
+    <p class="sub" style="margin:10px 0 0">看到了就来日志里记一笔。18个月复盘一次即可,不用天天对照。</p>
+  </div>
+
+  <!-- 宝宝版入口 -->
+  <div class="card" style="background:linear-gradient(135deg,#FFF3E2,#FFE8CC);border-color:#F0CFA0">
+    <h2>🐶 宝宝版:Momo 的一天</h2>
+    <p class="sub">满2岁后解锁的互动小故事——小狗 Momo 的一天,点一点会动、会说英语。记得一定要陪着一起玩。</p>
+    <a href="./momo-day.html" style="display:block;text-align:center;padding:12px;border-radius:14px;background:#E58A3A;color:#fff;font-size:14px;font-weight:700;text-decoration:none">进入 Momo 的一天 →</a>
+  </div>
+
+  <p class="foot">给爸爸妈妈用的 · 不给宝宝看屏幕<br>18个月前,真人互动是唯一有效的语言输入</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= data ================= */
+const KEY='talk-together-v1';
+let data={days:{},logs:[]};
+
+function todayStr(d){const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+const TODAY=todayStr();
+
+async function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw)data=JSON.parse(raw);
+  }catch(e){ /* 首次使用或数据损坏,从空数据开始 */ }
+  renderAll();
+}
+async function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(data));}
+  catch(e){toast('保存失败,本次记录仅在当前页面有效');}
+}
+function dayRec(ds){
+  if(!data.days[ds])data.days[ds]={reading:false,scenes:[]};
+  return data.days[ds];
+}
+
+/* ================= scenes ================= */
+const SCENES=[
+ {id:'morning',emoji:'🌅',name:'起床',hint:'拉窗帘、抱起来的那几分钟',lines:[
+   {en:'Good morning, sweetie!',zh:'早上好呀',tip:'拉开窗帘时说'},
+   {en:'Did you sleep well?',zh:'睡得好吗?',tip:'抱起来贴贴脸'},
+   {en:'Hello, sun!',zh:'太阳你好!',tip:'指着窗外'},
+   {en:'Up, up, up!',zh:'起——来——啦!',tip:'抱起时一下一顿地说'}
+ ]},
+ {id:'meal',emoji:'🍚',name:'吃饭',hint:'餐椅上的高频重复,最容易固定',lines:[
+   {en:'Are you hungry?',zh:'饿了吗?',tip:'拍拍他的小肚子'},
+   {en:'Yum yum! Mealtime!',zh:'好吃好吃,吃饭啦',tip:'端碗过来时'},
+   {en:'Open your mouth — ahh!',zh:'张嘴——啊!',tip:'自己先示范张大嘴'},
+   {en:'More? Or all done?',zh:'还要?还是吃完了?',tip:'配上"还要/结束"的手势'},
+   {en:'All done! Good job!',zh:'吃完啦,真棒!',tip:'擦手时鼓掌'}
+ ]},
+ {id:'bath',emoji:'🛁',name:'洗澡',hint:'水声+身体部位,感官输入最丰富',lines:[
+   {en:'Bath time! Splash, splash!',zh:'洗澡啦,哗啦哗啦',tip:'带他拍拍水'},
+   {en:'Wash your hands.',zh:'洗手手',tip:'搓他的手'},
+   {en:'Wash your feet — tickle tickle!',zh:'洗脚脚,挠痒痒!',tip:'挠脚心'},
+   {en:'The water is warm.',zh:'水暖暖的',tip:'牵他的手摸水'},
+   {en:'All clean!',zh:'洗干净啦!',tip:'裹上毛巾时'}
+ ]},
+ {id:'dress',emoji:'👕',name:'穿衣',hint:'动作指令+数数,他最先听懂的一类',lines:[
+   {en:'Arms up!',zh:'举手手!',tip:'套上衣前,等他抬手'},
+   {en:'One arm, two arms.',zh:'一只手,两只手',tip:'穿一只数一只'},
+   {en:"Where's your head? Peekaboo!",zh:'头呢?躲猫猫!',tip:'套头的瞬间说'},
+   {en:'One foot, two feet.',zh:'一只脚,两只脚',tip:'穿裤子时'},
+   {en:'All dressed! So handsome!',zh:'穿好啦,真帅!',tip:'照照镜子'}
+ ]},
+ {id:'out',emoji:'🐕',name:'出门 · 遛弯',hint:'从他已会的"狗狗""bye-bye"搭桥,最容易出双语映射',lines:[
+   {en:"Let's go outside!",zh:'我们出门喽!',tip:'穿鞋时说'},
+   {en:'Look! A doggy!',zh:'看!狗狗!',tip:'他说"狗狗"你就接 doggy'},
+   {en:'A bird! Tweet tweet.',zh:'小鸟!啾啾',tip:'顺着他的视线指'},
+   {en:'Ball! Roll the ball.',zh:'球!滚球球',tip:'递球给他时'},
+   {en:'Bye-bye, doggy!',zh:'再见,狗狗!',tip:'他已经会 bye-bye,一起挥手'}
+ ]},
+ {id:'bed',emoji:'🌙',name:'睡前',hint:'固定的收尾仪式,书用中文书就好',lines:[
+   {en:'Time for bed.',zh:'该睡觉啦',tip:'关大灯、开小夜灯时'},
+   {en:"Let's read a book.",zh:'我们读书吧',tip:'书可以是中文绘本'},
+   {en:'Give me a hug.',zh:'抱一个',tip:'张开双臂等他'},
+   {en:'Night-night. I love you.',zh:'晚安,爱你',tip:'亲亲额头'},
+   {en:'See you tomorrow.',zh:'明天见',tip:'最后一句,每天一样'}
+ ]}
+];
+
+function renderScenes(){
+  const rec=dayRec(TODAY);
+  const box=document.getElementById('timeline');
+  box.innerHTML=SCENES.map(s=>{
+    const done=rec.scenes.includes(s.id);
+    return `<div class="scene" id="sc-${s.id}">
+      <div class="scene-head" onclick="toggleScene('${s.id}')">
+        <span class="emoji">${s.emoji}</span>
+        <span class="t"><b>${s.name}</b><small>${s.hint}</small></span>
+        <button class="scene-done-btn ${done?'done':''}" onclick="event.stopPropagation();markScene('${s.id}')">${done?'✓ 今天说过了':'说过了'}</button>
+      </div>
+      <div class="scene-body">
+        ${s.lines.map(l=>`
+          <div class="line">
+            <button class="play" aria-label="播放发音" onclick="speak(${JSON.stringify(l.en).replace(/"/g,'&quot;')})">▶</button>
+            <div>
+              <div class="en">${l.en}</div>
+              <div class="zh">${l.zh}</div>
+              <span class="tip">💡 ${l.tip}</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleScene(id){document.getElementById('sc-'+id).classList.toggle('open');}
+async function markScene(id){
+  const rec=dayRec(TODAY);
+  const i=rec.scenes.indexOf(id);
+  if(i>=0)rec.scenes.splice(i,1);else{rec.scenes.push(id);toast('记下啦,重复就是最好的教学 ✨');}
+  await save();renderScenes();renderWeek();
+}
+
+/* ================= speech ================= */
+let enVoice=null;
+function pickVoice(){
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
+  /* 按自然度排序:增强版/神经网络版 > 系统高质量人声 > 普通en-US */
+  const prefs=['natural','neural','premium','enhanced','siri','google us english','samantha','ava','allison','zoe','karen','moira','daniel'];
+  enVoice=null;
+  for(const p of prefs){
+    enVoice=vs.find(v=>v.name.toLowerCase().includes(p))||null;
+    if(enVoice)break;
+  }
+  if(!enVoice)enVoice=vs.find(v=>v.lang==='en-US')||vs[0]||null;
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged=pickVoice;
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){toast('当前浏览器不支持语音,可自己朗读');return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US';if(enVoice)u.voice=enVoice;
+  u.rate=0.85;u.pitch=1.0;
+  speechSynthesis.speak(u);
+}
+
+/* ================= reading check ================= */
+function renderReading(){
+  const rec=dayRec(TODAY);
+  const b=document.getElementById('readingBtn');
+  b.classList.toggle('done',rec.reading);
+  b.textContent=rec.reading?'✓ 已共读':'打卡';
+}
+async function toggleReading(){
+  const rec=dayRec(TODAY);
+  rec.reading=!rec.reading;
+  if(rec.reading)toast('今天最重要的一件事,完成 📖');
+  await save();renderReading();renderWeek();
+}
+function renderWeek(){
+  const box=document.getElementById('weekStrip');
+  const names=['日','一','二','三','四','五','六'];
+  let html='';
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const ds=todayStr(d);
+    const rec=data.days[ds]||{reading:false,scenes:[]};
+    const label=i===0?'今天':'周'+names[d.getDay()];
+    html+=`<div class="day"><div class="dot ${rec.reading?'read':''}">${rec.scenes.length?'<span class="n">'+rec.scenes.length+'</span>':''}</div>${label}</div>`;
+  }
+  box.innerHTML=html;
+}
+
+/* ================= log ================= */
+const TYPES=[{k:'新词',cls:'word'},{k:'新手势',cls:''},{k:'指点',cls:'point'},{k:'观察',cls:''}];
+let selType='新词';
+function renderTypes(){
+  document.getElementById('typeRow').innerHTML=TYPES.map(t=>
+    `<button class="type-chip ${selType===t.k?'sel':''}" onclick="selType='${t.k}';renderTypes()">${t.k}</button>`).join('');
+}
+async function addLog(){
+  const inp=document.getElementById('logInput');
+  const v=inp.value.trim();
+  if(!v){toast('先写一句再记哦');return;}
+  data.logs.unshift({id:Date.now(),date:TODAY,type:selType,text:v});
+  inp.value='';
+  await save();renderLogs();toast('记好了 📝');
+}
+async function delLog(id){
+  data.logs=data.logs.filter(l=>l.id!==id);
+  await save();renderLogs();
+}
+function renderLogs(){
+  const box=document.getElementById('logList');
+  if(!data.logs.length){box.innerHTML='<li class="empty">还没有记录。第一条可以是:会说"狗狗"、"哥哥"、"bye-bye" 🐕</li>';return;}
+  box.innerHTML=data.logs.map(l=>{
+    const t=TYPES.find(x=>x.k===l.type)||{cls:''};
+    return `<li class="log-item">
+      <span class="badge ${t.cls}">${l.type}</span>
+      <span class="meta">${l.text}<small>${l.date}</small></span>
+      <button class="del" onclick="delLog(${l.id})" aria-label="删除">✕</button>
+    </li>`;
+  }).join('');
+}
+
+/* ================= misc ================= */
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function renderAll(){renderReading();renderWeek();renderScenes();renderTypes();renderLogs();}
+load();
+</script>
+</body>
+</html>
